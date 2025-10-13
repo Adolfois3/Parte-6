@@ -1,25 +1,40 @@
 import { useSelector, useDispatch } from 'react-redux'
-import { votes } from '../reducer/anecdoteReducer'
+import { voteAnecdote } from '../reducer/anecdoteReducer'
+import { useMemo } from 'react'
+import { setNotification } from '../reducer/notificationReducer'
 
 const AnecditeList = () => {
-      const anecdotes = useSelector(state => state)
+  const anecdotes = useSelector(state => state.anecdotes)
+  const filter = useSelector(state => state.filter)
       const dispatch = useDispatch()
     
-      const vote = (id) => {
-        console.log('vote', id)
-        dispatch(votes(id))
+
+      const filterAndSort = useMemo(()=>{
+       return  [...anecdotes]
+      .filter(anecdote =>
+        anecdote.content.toLowerCase().includes(filter.toLowerCase())
+      )
+      .sort((a,b)=> b.votes - a.votes)
+
+      },[anecdotes, filter]) 
+      const vote = (anecdote)=>{
+        dispatch(voteAnecdote(anecdote.id))
+
+        const content = `Votaste: ${anecdote.content}`
+        dispatch(setNotification(content, 5))
       }
+
+
       return(
             <div>
-      <h2>Anecdotes</h2>
-      {anecdotes.map(anecdote =>
+      {filterAndSort.map(anecdote =>
         <div key={anecdote.id}>
           <div>
             {anecdote.content}
           </div>
           <div>
             has {anecdote.votes}
-            <button onClick={() => vote(anecdote.id)}>vote</button>
+            <button onClick={() => vote(anecdote)}>vote</button>
           </div>
         </div>
       )}

@@ -1,5 +1,7 @@
-import actionCreation from "../reducer/actionCreation"
+
 import {  useDispatch } from 'react-redux'
+import { createAnecdote } from "../reducer/anecdoteReducer"
+import { setNotification } from '../reducer/notificationReducer'
 
 
 
@@ -11,8 +13,12 @@ const AnecdoteForm = () => {
     event.preventDefault()
     const content = event.target.anecdote.value
     event.target.anecdote.value = ''
-    dispatch(actionCreation(content))
+    dispatch(createAnecdote(content))
+
+    const notification = `Creaste la anecdota: '${content}'`
+    dispatch(setNotification(notification, 5))
   }
+  
   return(
         <form onSubmit={addAnecdote}>
           <h4>Create new anecdote</h4>
