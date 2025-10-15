@@ -1,10 +1,11 @@
 import { useSelector, useDispatch } from 'react-redux'
-import { voteAnecdote } from '../reducer/anecdoteReducer'
+import {  voteServer } from '../reducer/anecdoteReducer'
 import { useMemo } from 'react'
 import { setNotification } from '../reducer/notificationReducer'
 
 const AnecditeList = () => {
   const anecdotes = useSelector(state => state.anecdotes)
+  
   const filter = useSelector(state => state.filter)
       const dispatch = useDispatch()
     
@@ -18,7 +19,7 @@ const AnecditeList = () => {
 
       },[anecdotes, filter]) 
       const vote = (anecdote)=>{
-        dispatch(voteAnecdote(anecdote.id))
+        dispatch(voteServer(anecdote))
 
         const content = `Votaste: ${anecdote.content}`
         dispatch(setNotification(content, 5))

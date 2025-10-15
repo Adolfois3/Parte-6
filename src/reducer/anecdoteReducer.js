@@ -1,52 +1,64 @@
 // src/reducer/anecdoteReducer.js
 
 import { createSlice } from "@reduxjs/toolkit"
-
-const anecdotesAtStart = [
-  'If it hurts, do it more often',
-  'Adding manpower to a late software project makes it later!',
-  'The first 90 percent of the code accounts for the first 90 percent of the development time...The remaining 10 percent of the code accounts for the other 90 percent of the development time.',
-  'Any fool can write code that a computer can understand. Good programmers write code that humans can understand.',
-  'Premature optimization is the root of all evil.',
-  'Debugging is twice as hard as writing the code in the first place. Therefore, if you write the code as cleverly as possible, you are, by definition, not smart enough to debug it.'
-]
-
-const getId = () => (100000 * Math.random()).toFixed(0)
-
-const asObject = (anecdote) => {
-  return {
-    content: anecdote,
-    id: getId(),
-    votes: 0
-  }
-}
+import modulo from "../Modulos/modulo"
 
 
-const initialState = anecdotesAtStart.map(asObject) 
 
-console.log('--- REDUCER LOADED ---', initialState.length, 'anecdotes');
 
 const anecdoteSlice = createSlice({
   name: 'anecdotes',
-  initialState,
+  
+  initialState:[],
   reducers: {
     createAnecdote(state, action) {
-      const content = action.payload
-      state.push({
-        content,
-        id: getId(), 
-        votes: 0
-      })
+      state.push(action.payload)
     },
-    voteAnecdote(state, action) {
+    voteAnecdoteLocally(state, action) {
       const id = action.payload
       const anecdoteToChange = state.find(n => n.id === id)
       if (anecdoteToChange) {
-        anecdoteToChange.votes += 1
+        anecdoteToChange.votes++
       }
     },
+    appendAnecdote(state, action){
+      state.push(action.payload)
+    },
+    setNote(state,action){
+      return action.payload
+    }
   },
 })
 
-export const { createAnecdote, voteAnecdote } = anecdoteSlice.actions
+export const { createAnecdote, voteAnecdote, appendAnecdote } = anecdoteSlice.actions
+const {setNote} = anecdoteSlice.actions
+export {setNote}
 export default anecdoteSlice.reducer
+
+export const initializeAnecdote = ()=>{
+  return async dispatch =>{
+    const anecdotes = await modulo.getAll()
+    dispatch(setNote(anecdotes))
+  }
+}
+
+export const voteServer = content =>{
+  return async dispatch =>{
+    const votedAnecdote = {
+      ...content,
+      votes:content.votes + 1
+    }
+
+    const voteBackend = await modulo.updateVotes(votedAnecdote)
+    dispatch(anecdoteSlice.actions.voteAnecdoteLocally(voteBackend.id))
+
+  }
+
+}
+
+export const createAnecdotes = content =>{
+  return async dispatch =>{
+    const newAnecdote = await modulo.createNew(content)
+    dispatch(appendAnecdote(newAnecdote))
+  }
+}

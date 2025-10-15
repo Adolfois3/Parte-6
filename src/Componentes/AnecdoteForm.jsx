@@ -1,7 +1,8 @@
 
 import {  useDispatch } from 'react-redux'
-import { createAnecdote } from "../reducer/anecdoteReducer"
+import {  createAnecdotes } from "../reducer/anecdoteReducer"
 import { setNotification } from '../reducer/notificationReducer'
+
 
 
 
@@ -9,11 +10,11 @@ const AnecdoteForm = () => {
 
     const dispatch = useDispatch()
 
-  const addAnecdote = (event)=>{
+  const addAnecdote = async (event)=>{
     event.preventDefault()
     const content = event.target.anecdote.value
     event.target.anecdote.value = ''
-    dispatch(createAnecdote(content))
+    dispatch(createAnecdotes(content))
 
     const notification = `Creaste la anecdota: '${content}'`
     dispatch(setNotification(notification, 5))
